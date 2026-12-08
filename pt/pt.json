@@ -365,7 +365,7 @@
       "events":{
         "Operation: Orphix Venom": "Operação: Veneno de Orphix",
         "The Perita Rebellion": "A Rebelião de Perita",
-        "Razorback": "Armada Razorback",
+        "Razorback Armada": "Armada Razorback",
         "Fomorian Sabotage": "Fomoriana",
         "Galleon Of Ghouls": "Galeão dos Carniçais",
         "Epoch Operation: Taubound": "Operação Histórica: Rumo a Tau",
@@ -373,9 +373,11 @@
         "Plague Star": "Praga Estelar",
         "Tenno United Alert": "Alerta: Tennos Unidos",
         "Ghoul Purge": "Expurgação Carniçal",
+        "Thermia Fractures": "Fraturas de Térmia",
 
         "description":{
-          "Ghoul Purge":"Ajude Konzu a eliminar os Carniçais das Planícies de Eidolon."
+          "Ghoul Purge":"Ajude Konzu a eliminar os Carniçais das Planícies de Eidolon.",
+          "Thermia Fractures":"Sele as Fraturas de Térmia no Vallis das Orbes."
         }
       },
 
