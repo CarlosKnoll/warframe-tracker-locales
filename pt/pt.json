@@ -399,6 +399,8 @@
         "The Perrin Sequence": "A Sequência de Perrin",
         "Arbiters of Hexis": "Árbitros do Hexis",
         "Steel Meridian": "Meridiano de Aço",
+        "Fornax Alliance": "Aliança de Fornax",
+        "Cleaving Glaive": "Glaive Dilacerante",
         "ranks":{
           "Neutral": "Neutro",
           "Defender": "Defensor",
@@ -466,7 +468,17 @@
           "Honored": "Honrado",
           "Esteemed": "Estimado",
           "Revered": "Reverenciado",
-          "Exalted": "Exaltado"
+          "Exalted": "Exaltado",
+          "Curiosity": "Curiosidade",
+          "Feature": "Coadjuvante",
+          "Headliner": "Atração Principal",
+          "Celebrity": "Celebridade",
+          "Blockbuster": "Sucesso de Bilheteria",
+          "Ancient Foe": "Inimigo Ancestral",
+          "Distrusted": "Suspeito",
+          "Tolerated": "Tolerado",
+          "Sump-Killer": "Matador Da Fossa",
+          "Glaive-Friend": "Amigo Da Glaive"
         }
       },
 
@@ -583,7 +595,8 @@
         "Medjay Predasite": "Predasite Medjai",
         "Pharaoh Predasite": "Predasite Faraó",
         "Sly Vulpaphyla": "Vulpaphyla Astuto",
-        "Plexus": "Plexo"
+        "Plexus": "Plexo",
+        "Rain & Shine": "Chuva E Fulgor"
       },
 
       "arcane":{
@@ -747,7 +760,20 @@
         "Exodia Hunt": "Caça De Exódia",
         "Exodia Might": "Poder De Exódia",
         "Exodia Triumph": "Triunfo De Exódia",
-        "Exodia Valor": "Valor De Exódia"
+        "Exodia Valor": "Valor De Exódia",
+        "Arcane Transposition": "Transposição Arcana",
+        "Melee Scourge": "Maldição Corpo A Corpo",
+        "Secondary Dauntless": "Destemor (Armas Secundárias)",
+        "Shotgun Chipflip": "Escopeta Cara Ou Coroa",
+        "Arcane Excision": "Excisão Arcana",
+        "Arcane Glacier": "Glaciar Arcano",
+        "Arcane Rapport": "Elo Arcano",
+        "Primary Darkshot": "Disparo Das Trevas Primário",
+        "Arcane Barricade": "Barricada Arcana",
+        "Arcane Investment": "Investimento Arcano",
+        "Arcane Thermodynamic": "Termodinâmica Arcana",
+        "Magus Phase": "Fase Do Mago",
+        "Secondary Targe": "Alvo Secundário"
       },
 
       "drops":{
@@ -793,7 +819,13 @@
         "Unlock through Daily Tribute": "Obtida através de Tributo Diário",
         "Unlock through": "Obtido através de ",
         "Defeat the Glassmaker": "Derrote o Vidraceiro",
-        "Follie's Hunt": "Caçada da Follie"
+        "Follie's Hunt": "Caçada da Follie",
+        "Lastbloom Lounge": "Salão Da Última Flor",
+        "Manifold 90-BF": "Multiplicidade 90-BF",
+        "Elder Rustgarden": "Jardim da Ferrugem",
+        "World-Seeder Oasis": "Oásis Do Sementeiro Global",
+        "Bounty": "Contrato",
+        "Bounties": "Contratos"
       },
 
       "faction":{
@@ -804,7 +836,9 @@
           "Murmur": "Murmúrio",
           "Sentient": "Sentientes",
           "Infested": "Infestados",
-          "Corrupted": "Corrompidos"
+          "Corrupted": "Corrompidos",
+          "Fornax Drowners": "Afogadores De Fornax",
+          "Sump Dazannah": "Dazanás Da Fossa"
       }
     }
   },
