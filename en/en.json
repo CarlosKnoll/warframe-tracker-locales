@@ -401,8 +401,9 @@
           "elitetemporala.label": "Elite Temporal Archimedea",
           "elitetemporala.desc": "Weekly endgame challenge for Archon Shard rewards.",
           "icebind.label": "Icebind",
-          "icebind.desc": "Weekly endgame challenge for 6 players for Rivens, Kuva, Forma and Archon Shards."
-
+          "icebind.desc": "Weekly endgame challenge for 6 players for Rivens, Kuva, Forma and Archon Shards.",
+          "natahgasa.label": "Natahgasa",
+          "natagahsa.desc": "Weekly endgame vendor selling Archon Shards, Omni Forma, Riven Splicer and Kuva. Requires Rank 5 with the Fornax Alliance."
         },
 
         "steelpath":{
