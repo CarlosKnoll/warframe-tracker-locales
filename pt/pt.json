@@ -64,7 +64,8 @@
     "zenurik": "Zenurik",
     "unairu": "Unairu",
     "penjaga": "Penjaga",
-    "umbra": "Umbra"
+    "umbra": "Umbra",
+    "dropSource": "Fonte de Drop"
   },
 
   "feedback":{
@@ -1333,6 +1334,7 @@
           "leaves": "Partida em:",
           "departed": "Partiu",
           "newItems": "Novos Itens",
+          "unavailable":"Baro Ki'Teer não está disponível no momento.",
           "item":{
             "cosmetic.Altra Sentinel Mask": "Altra Sentinel Mask",
             "resource.3 Day Mod Drop Chance Booster": "3 Day Mod Drop Chance Booster",
@@ -1866,7 +1868,10 @@
     "mods":{
       "ui":{
         "polarity": "Polaridade:",
-        "capacity": "Custo"
+        "capacity": "Custo",
+        "drop.type": "Tipo de Drop:",
+        "provides": "Fornece:",
+        "noResults": "Nenhum resultado encontrado"
       }
     },
 
@@ -1919,7 +1924,8 @@
         "rankLabel": "Rank",
         "rank.all": "Todos",
         "rank.maxed": "Máx.",
-        "rank": "Rank"
+        "rank": "Rank",
+        "noResults": "Nenhum resultado encontrado"
       }
       
       

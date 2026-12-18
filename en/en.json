@@ -66,7 +66,8 @@
     "zenurik":     "Zenurik",
     "unairu":      "Unairu",
     "penjaga":     "Penjaga",
-    "umbra":       "Umbra"
+    "umbra":       "Umbra",
+    "dropSource": "Drop Source"
 
   },
 
@@ -446,6 +447,7 @@
           "leaves": "Departs in:",
           "departed": "Departed",
           "newItems": "New Items",
+          "unavailable":"Baro Ki'Teer is not available at the moment.",
           "item":{
             "cosmetic.Altra Sentinel Mask": "Altra Sentinel Mask",
             "cosmetic.Altra Sentinel Tail": "Altra Sentinel Tail",
@@ -977,7 +979,10 @@
     "mods":{
       "ui":{
         "polarity":      "Polarity:",
-        "capacity":       "Capacity"
+        "capacity":       "Capacity",
+        "drop.type":       "Drop Type:",
+        "provides":       "Provides:",
+        "noResults":       "No matching mods"
       }
     },
 
