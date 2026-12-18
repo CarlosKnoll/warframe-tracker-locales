@@ -202,6 +202,15 @@
     },
 
     "game":{
+      "alertReward":{
+        "Sentient Systems Component": "Caliban Sistemas",
+        "Sentient Chassis Component": "Caliban Chassi",
+        "Sentient Helmet Component": "Caliban Neurovisor",
+        "Sentient Blueprint": "Caliban (Diagrama)",
+        "Tau Fornax Dog Tag Ace": "Carta de Ás Da Aliança de Fornax",
+        "Tau Fornax Resource Chips": "Fichas",
+        "Forma Umbra": "Forma Umbra"
+      },
       "gameMode":{  
         "Survival": "Sobrevivência",
         "Interception": "Interceptação",

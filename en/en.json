@@ -167,6 +167,15 @@
     },
 
     "game":{
+      "alertReward":{
+        "Sentient Systems Component": "Caliban Systems ",
+        "Sentient Chassis Component": "Caliban Chassis ",
+        "Sentient Helmet Component": "Sentient Helmet ",
+        "Sentient Blueprint": "Caliban Blueprint",
+        "Tau Fornax Dog Tag Ace": "Fornax Alliance Ace Card",
+        "Tau Fornax Resource Chips": "Chips",
+        "Forma Umbra": "Umbra Forma"
+      },
       "gameMode":{
         "Survival": "Survival",
         "Interception": "Interception",
