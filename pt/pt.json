@@ -923,6 +923,7 @@
         "rewards.item.Amber": "Âmbar",
         "rewards.item.Amp Arcane Adapter": "Adaptador De Arcano (Amp)",
         "rewards.item.Arcane Enhancement": "Aprimoramento Arcano",
+        "rewards.item.Archgun Arcane Adapter": "Adaptador De Arcano (Arch-Arma)",
         "rewards.item.Archgun Riven Mod": "Mod Riven De Archgun",
         "rewards.item.Archon Shard": "Fragmento De Arconte",
         "rewards.item.Ayatan Anasa Sculpture": "Escultura Ayatan Anasa",
@@ -935,6 +936,7 @@
         "rewards.item.Duviri Resources": "Recursos de Duviri",
         "rewards.item.Eidolon Lens Blueprint": "Lente de Eidolon (Diagrama)",
         "rewards.item.Elemental Vice": "Alternador Elemental",
+        "rewards.item.Emerald": "Esmeralda",
         "rewards.item.Endo": "Endo",
         "rewards.item.Forma": "Forma",
         "rewards.item.Ignia": "Ígnia",
@@ -962,6 +964,7 @@
         "rewards.item.Tauforged Emerald Archon Shard": "Fragmento de Arconte Esmeralda Forjado em Tau",
         "rewards.item.Tauforged Topaz Archon Shard": "Fragmento de Arconte Topázio Forjado em Tau",
         "rewards.item.Tauforged Violet Archon Shard": "Fragmento de Arconte Violeta Forjado em Tau",
+        "rewards.item.Topaz": "Topázio",
         "rewards.item.Uriel Chassis Blueprint": "Uriel Chassi (Diagrama)",
         "rewards.item.Uriel Neuroptics Blueprint": "Uriel Neurovisor (Diagrama)",
         "rewards.item.Uriel Systems Blueprint": "Uriel Sistemas (Diagrama",
@@ -972,7 +975,9 @@
         "rewards.item.Vinquibus Blueprint": "Vinquibus (Diagrama",
         "rewards.item.Vinquibus Receiver Blueprint": "Vinquibus Receptor (Diagrama)",
         "rewards.item.Vinquibus Stock Blueprint": "Vinquibus Coronha (Diargama)",
+        "rewards.item.Violet": "Violeta",
         "rewards.item.Vosfor": "Vósforo",
+        "rewards.item.Vosfor Cache": "Depósito de Vósforo",
         "rewards.item.Warframe Augment Mod": "Mod de Ampliação para Warframe",
         "rewards.item.Warframe Blueprint": "Warframe (Diagrama)",
         "rewards.item.Warframe Chassis Blueprint": "Warframe Chassi (Diagrama)",
@@ -1040,7 +1045,7 @@
           "icebind.label": "Vínculo Glacial",
           "icebind.desc": "Desafios semanais de 6 jogadores de alta dificuldade para recompensas de Rivens, Kuva, Formas e Fragmentos de Arconte.",
           "natahgasa.label": "Natahgasa",
-          "natagahsa.desc": "Vendedor semanal com Fragmentos de Arconte, Forma Omni, Riven Splicer e Kuva. Requer Rank 5 com a Aliança de Fornax."
+          "natahgasa.desc": "Vendedor semanal com Fragmentos de Arconte, Forma Omni, Riven Splicer e Kuva. Requer Rank 5 com a Aliança de Fornax."
         },
 
         "steelpath":{
