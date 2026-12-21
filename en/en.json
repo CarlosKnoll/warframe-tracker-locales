@@ -381,6 +381,10 @@
         "rewards.tab.sp": "Steel Path",
         "rewards.this_week": "This week",
         "rewards.this_week_reward": "This week's reward",
+        "rewards.last_updated": "Last updated {{date}}",
+        "rewards.content_unavailable": "Task data is unavailable. Connect to load it.",
+        "rewards.retry": "Retry",
+        "rewards.group.current-week": "This week",
         "rewards.title": "Potential rewards",
 
         "dailies":{

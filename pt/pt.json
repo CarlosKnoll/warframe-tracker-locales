@@ -928,7 +928,7 @@
         "rewards.group.rare": "Raro",
         "rewards.group.roathe": "Roathe (boss)",
         "rewards.group.steel-essence": "Essência de Aço",
-        "rewards.group.weekly-floor21": "Esta semana, no Infernum 21 do Caminho de Aço",
+        "rewards.group.weekly-floor21": "Esta semana, no Infernum 21 do Percurso de Aço",
         "rewards.group.tier": "Nível {{n}}",
         "rewards.group.tier-repeat": "Nível 11 em diante",
         "rewards.group.uncommon": "Incomum",
@@ -1023,6 +1023,10 @@
         "rewards.tab.sp": "Percurso de Aço",
         "rewards.this_week": "Esta semana",
         "rewards.this_week_reward": "Recompensa desta semana",
+        "rewards.last_updated": "Última atualização em {{date}}",
+        "rewards.content_unavailable": "Dados das tarefas indisponíveis. Conecte-se para carregá-los.",
+        "rewards.retry": "Tentar novamente",
+        "rewards.group.current-week": "Esta semana",
         "rewards.title": "Potenciais Recompensas",
         
         "dailies":{
