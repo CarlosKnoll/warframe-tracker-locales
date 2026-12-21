@@ -293,6 +293,7 @@
         "rewards.group.rare": "Rare",
         "rewards.group.roathe": "Roathe (boss)",
         "rewards.group.steel-essence": "Steel Essence",
+        "rewards.group.weekly-floor21": "This week, on Steel Path Infernum 21",
         "rewards.group.tier": "Tier {{n}}",
         "rewards.group.tier-repeat": "Tier 11 and up",
         "rewards.group.uncommon": "Uncommon",
@@ -379,6 +380,7 @@
         "rewards.tab.silver": "Silver",
         "rewards.tab.sp": "Steel Path",
         "rewards.this_week": "This week",
+        "rewards.this_week_reward": "This week's reward",
         "rewards.title": "Potential rewards",
 
         "dailies":{
