@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - '**/*.json'
+      - '*/*.json'
   workflow_dispatch:
 
 permissions:

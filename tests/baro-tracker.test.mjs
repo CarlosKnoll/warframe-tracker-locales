@@ -5,6 +5,7 @@ import {
   diffItems,
   getBaroItems,
   getIssueLocale,
+  updateIssueChecklist,
   updateIssueOverview,
 } from '../scripts/track-baro-localization.mjs';
 
@@ -83,6 +84,108 @@ test('calculates percentages dynamically and updates only Overview entries', () 
   assert.match(result.body, /- \[ \] Item B \| Item B/);
 });
 
+
+test('checks and updates only rows represented by locale additions or updates in the triggering commit', () => {
+  const result = updateIssueChecklist(issueBody, {
+    changes: {
+      added: [],
+      updated: [
+        { key: 'cosmetic.Item B', before: 'Item B', after: 'Item B PT revised' },
+      ],
+      removed: [
+        { key: 'cosmetic.Item A', value: 'Item A PT' },
+      ],
+    },
+  });
+
+  assert.equal(result.changed, true);
+  assert.match(result.body, /- \[X\] Item A \| Item A PT/);
+  assert.match(result.body, /- \[x\] Item B \| Item B PT revised/);
+  assert.equal(result.matched.length, 1);
+  assert.equal(result.skipped.length, 0);
+});
+
+test('does not check pre-existing translations when the commit did not change those keys', () => {
+  const result = updateIssueChecklist(issueBody, {
+    changes: { added: [], updated: [], removed: [] },
+  });
+
+  assert.equal(result.changed, false);
+  assert.equal(result.body, issueBody);
+});
+
+test('matches a checklist row by the English source value when its JSON key suffix differs', () => {
+  const body = issueBody.replace(
+    '- [ ] Item B | Item B',
+    '- [ ] Nidina Armor Solstice Shoulder Plate | Auto translation',
+  );
+  const result = updateIssueChecklist(body, {
+    changes: {
+      added: [{ key: 'cosmetic.Solstice Tn Armor Curve A', value: 'Ombros: Armadura Nidina Do Solstício' }],
+      updated: [],
+      removed: [],
+    },
+    englishAfterItems: {
+      'cosmetic.Solstice Tn Armor Curve A': 'Nidina Armor Solstice Shoulder Plate',
+    },
+  });
+
+  assert.equal(result.matched.length, 1);
+  assert.equal(result.matched[0].matchedBy, 'English source value');
+  assert.match(result.body, /- \[x\] Nidina Armor Solstice Shoulder Plate \| Ombros: Armadura Nidina Do Solstício/);
+});
+
+test('disambiguates duplicate labels using the previous localized value', () => {
+  const body = issueBody.replace(
+    '- [ ] Item B | Item B',
+    '- [ ] Item B | Auto translated\n- [ ] Item B | Previously committed PT',
+  );
+  const result = updateIssueChecklist(body, {
+    changes: {
+      added: [],
+      updated: [{ key: 'cosmetic.Item B', before: 'Previously committed PT', after: 'Reviewed PT' }],
+      removed: [],
+    },
+  });
+
+  assert.equal(result.matched.length, 1);
+  assert.match(result.body, /- \[ \] Item B \| Auto translated/);
+  assert.match(result.body, /- \[x\] Item B \| Reviewed PT/);
+});
+
+test('leaves ambiguous duplicate checklist rows unchanged', () => {
+  const body = issueBody.replace(
+    '- [ ] Item B | Item B',
+    '- [ ] Item B | Auto translated\n- [ ] Item B | Another value',
+  );
+  const result = updateIssueChecklist(body, {
+    changes: {
+      added: [],
+      updated: [{ key: 'cosmetic.Item B', before: 'Not present', after: 'Reviewed PT' }],
+      removed: [],
+    },
+  });
+
+  assert.equal(result.changed, false);
+  assert.equal(result.skipped.length, 1);
+  assert.match(result.skipped[0].reason, /Ambiguous checklist row/);
+  assert.match(result.body, /- \[ \] Item B \| Auto translated/);
+  assert.match(result.body, /- \[ \] Item B \| Another value/);
+});
+
+test('updates the checklist before recalculating the category overview', () => {
+  const checklist = updateIssueChecklist(issueBody, {
+    changes: {
+      added: [],
+      updated: [{ key: 'cosmetic.Item B', before: 'Item B', after: 'Item B PT' }],
+      removed: [],
+    },
+  });
+  const overview = updateIssueOverview(checklist.body);
+
+  assert.match(overview.body, /- \[X\] Cosmetics — 100% \(2\/2\)/);
+});
+
 test('handles an empty category without division by zero', () => {
   const body = `<!-- baro-tracker:locale=pt -->\n### Overview\n- [ ] Empty\n---\n### Lists by categories:\n#### Empty:\n<details>\n</details>`;
   const result = updateIssueOverview(body);
@@ -113,4 +216,5 @@ test('builds a concise comment for locale changes', () => {
   assert.match(comment, /Baro localization update — pt/);
   assert.match(comment, /cosmetic\.New Item/);
   assert.match(comment, /Item Novo/);
+  assert.match(comment, /only for Baro locale values added or updated in this commit/);
 });

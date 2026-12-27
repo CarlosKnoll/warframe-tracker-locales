@@ -6,6 +6,15 @@ import { fileURLToPath } from 'node:url';
 const API_VERSION = '2022-11-28';
 const BARO_PATH = ['tabs', 'tasks', 'ui', 'baro', 'item'];
 const ZERO_SHA = '0000000000000000000000000000000000000000';
+const BARO_CATEGORY_BY_PREFIX = new Map([
+  ['cosmetic', 'cosmetics'],
+  ['decoration', 'decorations'],
+  ['mod', 'mods'],
+  ['other', 'others'],
+  ['prime', 'primes'],
+  ['resource', 'resources'],
+  ['weapon', 'weapons'],
+]);
 
 function getNestedValue(value, keys) {
   return keys.reduce((current, key) => current?.[key], value);
@@ -92,8 +101,16 @@ function findCategorySections(lines) {
     const entries = [];
 
     for (let index = heading.index + 1; index < end; index += 1) {
-      const match = lines[index].match(/^\s*[-*+]\s+\[([ xX])\]\s+\S.*$/);
-      if (match) entries.push({ checked: match[1].toLowerCase() === 'x', line: index });
+      const match = lines[index].match(/^(\s*[-*+]\s+)\[([ xX])\]\s+(.+?)\s*$/);
+      if (!match) continue;
+
+      const separator = match[3].indexOf('|');
+      entries.push({
+        checked: match[2].toLowerCase() === 'x',
+        line: index,
+        label: separator < 0 ? null : match[3].slice(0, separator).trim(),
+        translation: separator < 0 ? null : match[3].slice(separator + 1).trim(),
+      });
     }
 
     return {
@@ -101,8 +118,159 @@ function findCategorySections(lines) {
       normalized: normalizeCategory(heading.label),
       checked: entries.filter((entry) => entry.checked).length,
       total: entries.length,
+      entries,
     };
   });
+}
+
+function normalizeChecklistCell(value) {
+  return String(value ?? '').normalize('NFKC').toLocaleLowerCase().replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * Synchronizes only Baro locale keys changed by the triggering commit.
+ * Existing values in the locale JSON are deliberately not inspected as a
+ * completion source; unchanged auto-translations therefore remain unchecked.
+ */
+export function updateIssueChecklist(body, {
+  changes,
+  englishBeforeItems = {},
+  englishAfterItems = {},
+} = {}) {
+  if (!changes) return { body, changed: false, matched: [], skipped: [] };
+
+  const lines = body.split(/\r?\n/);
+  const sections = findCategorySections(lines);
+  if (sections.length === 0) {
+    return {
+      body,
+      changed: false,
+      matched: [],
+      skipped: [],
+      warning: 'Missing category headings under `### Lists by categories:`.',
+    };
+  }
+
+  const sectionMap = new Map(sections.map((section) => [section.normalized, section]));
+  const matched = [];
+  const skipped = [];
+  let updatedCount = 0;
+
+  // A removed locale key is intentionally not treated as a completed
+  // localization. It remains visible in the generated change comment.
+  const changedItems = [...(changes.added ?? []), ...(changes.updated ?? [])];
+
+  for (const item of changedItems) {
+    const separator = item.key.indexOf('.');
+    if (separator < 1) {
+      skipped.push({ key: item.key, reason: 'No category prefix in JSON key.' });
+      continue;
+    }
+
+    const prefix = item.key.slice(0, separator).toLowerCase();
+    const categoryName = BARO_CATEGORY_BY_PREFIX.get(prefix);
+    if (!categoryName) {
+      skipped.push({ key: item.key, reason: `Unsupported Baro category prefix: ${prefix}.` });
+      continue;
+    }
+
+    const section = sectionMap.get(normalizeCategory(categoryName));
+    if (!section) {
+      skipped.push({ key: item.key, reason: `Issue has no ${categoryName} checklist section.` });
+      continue;
+    }
+
+    const keyName = item.key.slice(separator + 1);
+    let candidates = section.entries.filter((entry) => (
+      entry.label !== null && normalizeChecklistCell(entry.label) === normalizeChecklistCell(keyName)
+    ));
+    let matchedBy = 'JSON key';
+
+    // Some checklist labels use the English source value instead of the JSON
+    // key suffix. Prefer the current English source value, then the old one.
+    if (candidates.length === 0) {
+      matchedBy = 'English source value';
+      const sourceLabels = [englishAfterItems[item.key], englishBeforeItems[item.key]];
+      for (const sourceLabel of sourceLabels) {
+        if (typeof sourceLabel !== 'string' || !sourceLabel.trim()) continue;
+        candidates = section.entries.filter((entry) => (
+          entry.label !== null && normalizeChecklistCell(entry.label) === normalizeChecklistCell(sourceLabel)
+        ));
+        if (candidates.length > 0) break;
+      }
+    }
+
+    // Repeated English labels can exist in the inventory. When that happens,
+    // the previous/current localized cell identifies the row that was edited.
+    if (candidates.length > 1) {
+      for (const preferredTranslation of [item.before, item.after]) {
+        if (typeof preferredTranslation !== 'string') continue;
+        const exactMatches = candidates.filter((entry) => (
+          normalizeChecklistCell(entry.translation) === normalizeChecklistCell(preferredTranslation)
+        ));
+        if (exactMatches.length === 1) {
+          candidates = exactMatches;
+          break;
+        }
+      }
+    }
+
+    if (candidates.length !== 1) {
+      skipped.push({
+        key: item.key,
+        reason: candidates.length === 0
+          ? 'No matching checklist row.'
+          : `Ambiguous checklist row (${candidates.length} matches); left unchanged.`,
+      });
+      continue;
+    }
+
+    const entry = candidates[0];
+    const value = typeof item.after === 'string' ? item.after : item.value;
+    if (typeof value !== 'string') {
+      skipped.push({ key: item.key, reason: 'Commit did not provide a string value.' });
+      continue;
+    }
+
+    const currentLine = lines[entry.line];
+    const lineMatch = currentLine.match(/^(\s*[-*+]\s+)\[([ xX])\]\s+(.+?)\s*$/);
+    if (!lineMatch) {
+      skipped.push({ key: item.key, reason: 'Checklist row changed while parsing; left unchanged.' });
+      continue;
+    }
+
+    const delimiter = lineMatch[3].indexOf('|');
+    if (delimiter < 0) {
+      skipped.push({ key: item.key, reason: 'Checklist row has no English/translation separator.' });
+      continue;
+    }
+
+    const englishLabel = lineMatch[3].slice(0, delimiter).trim();
+    const checked = value.trim().length > 0;
+    const nextLine = `${lineMatch[1]}[${checked ? 'x' : ' '}] ${englishLabel} | ${value}`;
+    const lineChanged = currentLine !== nextLine;
+    if (lineChanged) {
+      lines[entry.line] = nextLine;
+      updatedCount += 1;
+    }
+
+    matched.push({
+      key: item.key,
+      label: englishLabel,
+      value,
+      checked,
+      matchedBy,
+      changed: lineChanged,
+    });
+  }
+
+  return {
+    body: updatedCount > 0 ? lines.join('\n') : body,
+    changed: updatedCount > 0,
+    updatedCount,
+    matched,
+    skipped,
+  };
 }
 
 function formatPercent(checked, total) {
@@ -224,7 +392,7 @@ export function buildIssueComment({ locale, compareUrl, localeDiff, englishDiff,
     '',
     ...sections,
     '',
-    '<sub>Generated automatically. This comment reports JSON changes; it does not change or check off the manual localization list.</sub>',
+    '<sub>Checklist rows are synchronized only for Baro locale values added or updated in this commit. Existing translations that were not changed by the commit are left untouched.</sub>',
   ].join('\n\n');
 }
 
@@ -290,19 +458,45 @@ async function listTrackingIssues(repository, token) {
   return issues;
 }
 
-async function recalculateIssueOverview(repository, token, issue) {
+async function recalculateIssueOverview(repository, token, issue, {
+  localeChanges = null,
+  englishBeforeItems = {},
+  englishAfterItems = {},
+} = {}) {
   // Re-fetch immediately before editing so manual checklist changes made while
   // this workflow was running are preserved.
   const latest = await githubRequest(repository, token, `/issues/${issue.number}`);
-  const result = updateIssueOverview(latest.body ?? '');
-  if (result.warning) console.warn(`Issue #${issue.number}: ${result.warning}`);
-  if (!result.changed) return false;
+  const originalBody = latest.body ?? '';
+
+  const checklist = localeChanges
+    ? updateIssueChecklist(originalBody, {
+      changes: localeChanges,
+      englishBeforeItems,
+      englishAfterItems,
+    })
+    : { body: originalBody, changed: false, matched: [], skipped: [] };
+
+  for (const item of checklist.matched) {
+    console.log(`Issue #${issue.number}: synchronized ${item.key} (${item.matchedBy}).`);
+  }
+  for (const item of checklist.skipped) {
+    console.warn(`Issue #${issue.number}: skipped ${item.key}: ${item.reason}`);
+  }
+
+  const overview = updateIssueOverview(checklist.body);
+  if (overview.warning) console.warn(`Issue #${issue.number}: ${overview.warning}`);
+
+  const finalBody = overview.body;
+  const changed = finalBody !== originalBody;
+  if (!changed) {
+    return { changed: false, checklist, overview };
+  }
 
   await githubRequest(repository, token, `/issues/${issue.number}`, {
     method: 'PATCH',
-    body: JSON.stringify({ body: result.body }),
+    body: JSON.stringify({ body: finalBody }),
   });
-  return true;
+  return { changed: true, checklist, overview };
 }
 
 async function createIssueComment(repository, token, issue, body) {
@@ -339,13 +533,13 @@ async function run() {
     throw new Error('GITHUB_REPOSITORY, GITHUB_TOKEN and GITHUB_EVENT_NAME are required.');
   }
 
-  const issues = await listTrackingIssues(repository, token);
-  if (issues.length === 0) {
-    console.log('No issues with a valid Baro locale marker were found.');
-    return;
-  }
-
   if (eventName === 'workflow_dispatch') {
+    const issues = await listTrackingIssues(repository, token);
+    if (issues.length === 0) {
+      console.log('No issues with a valid Baro locale marker were found.');
+      return;
+    }
+
     let updated = 0;
     for (const issue of issues) {
       const locale = getIssueLocale(issue.body);
@@ -357,7 +551,8 @@ async function run() {
         continue;
       }
 
-      if (await recalculateIssueOverview(repository, token, issue)) updated += 1;
+      const result = await recalculateIssueOverview(repository, token, issue);
+      if (result.changed) updated += 1;
     }
     console.log(`Manual recalculation complete. Updated ${updated} issue(s); no comments were posted.`);
     return;
@@ -405,6 +600,24 @@ async function run() {
     return;
   }
 
+  // Resolve the English labels only when a localized Baro entry changed.
+  // This also supports checklist rows whose English cell is a source value
+  // rather than the JSON key suffix.
+  let englishBeforeItems = {};
+  let englishAfterItems = {};
+  if (localeChanges.size > 0) {
+    englishBeforeItems = getOptionalBaroItems(parseJsonAtCommit(before, 'en/en.json'));
+    englishAfterItems = getOptionalBaroItems(parseJsonAtCommit(after, 'en/en.json'));
+  }
+
+  // Delay issue discovery until after the Baro subtree diff. A non-Baro edit
+  // to a locale JSON file exits above without querying or modifying issues.
+  const issues = await listTrackingIssues(repository, token);
+  if (issues.length === 0) {
+    console.log('No issues with a valid Baro locale marker were found.');
+    return;
+  }
+
   const compare = compareUrl(server, repository, before, after);
   let updatedIssues = 0;
   let comments = 0;
@@ -444,7 +657,12 @@ async function run() {
       comments += 1;
     }
 
-    if (await recalculateIssueOverview(repository, token, issue)) updatedIssues += 1;
+    const update = await recalculateIssueOverview(repository, token, issue, {
+      localeChanges: localeChange?.changes ?? null,
+      englishBeforeItems,
+      englishAfterItems,
+    });
+    if (update.changed) updatedIssues += 1;
   }
 
   console.log(`Baro tracking complete. Posted ${comments} comment(s) and updated ${updatedIssues} issue overview(s).`);
